@@ -1,0 +1,850 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WingsToFly – Real Flight Deals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            wander: {
+              primary: 'hsl(162, 80%, 52%)',
+              primaryDark: 'hsl(162, 85%, 42%)',
+              accent: 'hsl(185, 75%, 50%)',
+              light: 'hsl(162, 90%, 94%)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .text-gradient {
+      background: linear-gradient(to right, hsl(162, 80%, 52%), hsl(185, 75%, 50%), hsl(162, 80%, 52%));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+    }
+
+    /* CARTE COMPACTE – 2 PAR LIGNE EN MOBILE */
+    .compact-card {
+      width: 260px;
+      flex-shrink: 0;
+      background: white;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      transition: all 0.5s;
+      cursor: pointer;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .compact-card:hover {
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+      transform: translateY(-1.5rem);
+    }
+
+    @media (max-width: 480px) {
+      .compact-card {
+        width: 150px !important;
+      }
+
+      .compact-card .deal-image {
+        height: 100px !important;
+      }
+
+      .compact-card .p-4 {
+        padding: 0.75rem !important;
+      }
+
+      .compact-card .text-2xl {
+        font-size: 1.3rem !important;
+      }
+
+      .compact-card .text-4xl {
+        font-size: 2.5rem !important;
+      }
+
+      .compact-card .text-base {
+        font-size: 0.85rem !important;
+      }
+
+      .compact-card .py-2 {
+        padding: 0.5rem 0 !important;
+      }
+
+      .compact-card .text-sm {
+        font-size: 0.75rem !important;
+      }
+    }
+
+    .carousel {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      overflow-x: auto;
+      display: flex;
+      gap: 1.5rem;
+      padding-bottom: 1rem;
+    }
+
+    .carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* GRILLE RESPONSIVE – 4 desktop, 2 mobile, toujours 2 en 430px */
+    .home-grid {
+      display: grid;
+      gap: 1.5rem;
+      justify-content: center;
+      grid-template-columns: repeat(4, 280px);
+    }
+
+    @media (max-width: 1200px) {
+      .home-grid {
+        grid-template-columns: repeat(3, 280px);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .home-grid {
+        grid-template-columns: repeat(2, 280px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .home-grid {
+        grid-template-columns: repeat(2, 255px);
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .home-grid {
+        grid-template-columns: repeat(2, 150px);
+        gap: 1rem;
+      }
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      10%,
+      30%,
+      50%,
+      70%,
+      90% {
+        transform: translateX(-8px);
+      }
+
+      20%,
+      40%,
+      60%,
+      80% {
+        transform: translateX(8px);
+      }
+    }
+
+    .shake {
+      animation: shake 0.6s ease-in-out;
+      background-color: #ef4444 !important;
+      border-color: #dc2626 !important;
+    }
+
+    .error-message {
+      color: #ef4444;
+      font-weight: bold;
+      margin-top: 1rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .error-message.show {
+      opacity: 1;
+    }
+
+    /* MENU BURGER MOBILE */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 80%;
+      max-width: 320px;
+      height: 100vh;
+      background: white;
+      z-index: 999;
+      transition: right 0.4s ease;
+      padding: 6rem 2rem 2rem;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .mobile-menu.open {
+      right: 0;
+    }
+
+    .mobile-menu a {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      transition: color 0.3s;
+    }
+
+    .mobile-menu a:hover {
+      color: hsl(162, 80%, 52%);
+    }
+
+    .burger-btn {
+      display: none;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      transition: background-color 0.3s;
+    }
+
+    .burger-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    @media (max-width: 768px) {
+      .burger-btn {
+        display: block;
+      }
+
+      .desktop-nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+
+  <!-- POPUP AU DÉMARRAGE -->
+  <div id="cityPopup" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl p-10 max-w-md w-full text-center relative">
+      <button id="closePopupBtn" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100">
+        <i data-lucide="x" class="w-8 h-8 text-gray-600"></i>
+      </button>
+      <i data-lucide="plane-takeoff" class="w-20 h-20 text-wander-primary mx-auto mb-6"></i>
+      <h2 class="text-4xl font-black mb-4">Where are you flying from?</h2>
+      <select id="popupFromCity" class="w-full h-14 px-6 rounded-2xl border-2 border-wander-primary text-lg mb-6">
+        <option value="">Select departure city</option>
+      </select>
+      <button id="goToDealsBtn"
+        class="w-full h-16 bg-wander-primary hover:bg-wander-primaryDark text-white text-xl font-bold rounded-2xl shadow-xl"
+        disabled>
+        Show Me the Deals!
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="bg-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-3xl font-black cursor-pointer hover:text-wander-primary transition" onclick="goHomeAndReset()">
+        WingsToFly</h1>
+
+      <!-- Desktop Nav -->
+      <nav class="desktop-nav hidden md:flex gap-12 text-lg font-semibold">
+        <a href="#home" class="nav-link hover:text-wander-primary transition flex items-center gap-2"
+          onclick="goHomeAndReset()">
+          <i data-lucide="home" class="w-5 h-5"></i> Home
+        </a>
+        <a href="#deals" class="nav-link hover:text-wander-primary transition flex items-center gap-2"
+          onclick="goToDealsAndReset()">
+          <i data-lucide="tag" class="w-5 h-5"></i> Deals
+        </a>
+        <a href="#festivals" class="nav-link hover:text-wander-primary transition flex items-center gap-2"
+          onclick="goHomeAndReset()">
+          <i data-lucide="party-popper" class="w-5 h-5"></i> Festivals
+        </a>
+      </nav>
+
+      <!-- Mobile Burger -->
+      <button class="burger-btn md:hidden" onclick="document.getElementById('mobileMenu').classList.toggle('open')">
+        <i data-lucide="menu" class="w-8 h-8"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu">
+      <button class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100"
+        onclick="this.parentElement.classList.remove('open')">
+        <i data-lucide="x" class="w-8 h-8"></i>
+      </button>
+      <a href="#home" onclick="goHomeAndReset(); this.parentElement.classList.remove('open')">
+        <i data-lucide="home" class="w-6 h-6 text-wander-primary"></i>
+        <span>Home</span>
+      </a>
+      <a href="#deals" onclick="goToDealsAndReset(); this.parentElement.classList.remove('open')">
+        <i data-lucide="tag" class="w-6 h-6 text-wander-primary"></i>
+        <span>Deals</span>
+      </a>
+      <a href="#festivals" onclick="goHomeAndReset(); this.parentElement.classList.remove('open')">
+        <i data-lucide="party-popper" class="w-6 h-6 text-wander-primary"></i>
+        <span>Festivals</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-12">
+
+    <!-- HOME -->
+    <section id="home">
+      <div class="text-center py-16">
+        <h2
+          class="text-4xl sm:text-5xl md:text-7xl font-black mb-8 leading-tight min-h-[160px] flex flex-col justify-center">
+          <span id="sloganText" class="text-gradient transition-opacity duration-500">Real Flight Deals</span>
+          <span class="block mt-2">Under €100</span>
+        </h2>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-5xl mx-auto mb-20 relative">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <select id="searchFrom" class="h-14 px-5 rounded-xl border focus:border-wander-primary text-lg">
+              <option value="">Select departure city</option>
+            </select>
+            <select id="searchTo" class="h-14 px-5 rounded-xl border focus:border-wander-primary text-lg">
+              <option value="">All destinations</option>
+            </select>
+            <select id="searchMonth" class="h-14 px-5 rounded-xl border focus:border-wander-primary text-lg">
+              <option value="">Any month</option>
+            </select>
+            <button id="searchBtn"
+              class="h-14 bg-wander-primary hover:bg-wander-primaryDark text-white font-bold rounded-xl transition-all relative">
+              Search Flights
+            </button>
+          </div>
+          <p id="searchError" class="error-message text-center text-lg">⚠️ Please select a departure city first!</p>
+        </div>
+
+        <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-10 text-gradient">Cheapest Deals Under €80
+        </h3>
+        <div class="home-grid mb-16" id="homeDeals"></div>
+
+        <div class="text-center">
+          <button id="loadMoreBtn"
+            class="inline-block px-16 py-6 bg-wander-primary hover:bg-wander-primaryDark text-white text-2xl font-bold rounded-3xl shadow-2xl transition-all">
+            More
+          </button>
+        </div>
+      </div>
+
+      <!-- FEATURES SECTION -->
+      <div class="py-16 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto text-center">
+        <div class="p-6 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="w-16 h-16 bg-wander-light rounded-full flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="zap" class="w-8 h-8 text-wander-primary"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Fast & Easy</h3>
+          <p class="text-gray-600">Find the best deals in seconds with our lightning-fast search engine.</p>
+        </div>
+        <div class="p-6 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="w-16 h-16 bg-wander-light rounded-full flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="wallet" class="w-8 h-8 text-wander-primary"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Best Prices</h3>
+          <p class="text-gray-600">We scour the web to bring you flights under €100. Guaranteed.</p>
+        </div>
+        <div class="p-6 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all">
+          <div class="w-16 h-16 bg-wander-light rounded-full flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="shield-check" class="w-8 h-8 text-wander-primary"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Secure Booking</h3>
+          <p class="text-gray-600">Book directly with trusted airlines and providers. No hidden fees.</p>
+        </div>
+      </div>
+
+      <!-- NEWSLETTER -->
+      <div class="py-20">
+        <div
+          class="bg-gradient-to-r from-wander-primary to-wander-primaryDark rounded-3xl p-10 text-center text-white max-w-4xl mx-auto shadow-2xl relative overflow-hidden">
+          <div
+            class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+          </div>
+          <h3 class="text-3xl md:text-5xl font-black mb-4 relative z-10">Join the Travel Club</h3>
+          <p class="text-lg md:text-xl mb-8 opacity-90 relative z-10">Get exclusive deals delivered straight to your
+            inbox.</p>
+          <div class="flex flex-col md:flex-row gap-4 justify-center max-w-lg mx-auto relative z-10">
+            <input type="email" placeholder="Enter your email"
+              class="h-14 px-6 rounded-xl text-gray-800 w-full focus:outline-none focus:ring-4 focus:ring-white/30">
+            <button
+              class="h-14 px-8 bg-white text-wander-primaryDark font-bold rounded-xl hover:bg-gray-100 transition shadow-lg">Subscribe</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- DEALS PAGE -->
+    <section id="deals" class="hidden py-20">
+      <h2 class="text-4xl sm:text-5xl md:text-6xl font-black text-center mb-8 text-gradient">All Deals from <span
+          id="cityTitle">All Cities</span></h2>
+
+      <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-5xl mx-auto mb-16">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <select id="dealsFrom" class="h-14 px-6 rounded-xl border focus:border-wander-primary text-lg">
+            <option value="">All departure cities</option>
+          </select>
+          <select id="dealsTo" class="h-14 px-6 rounded-xl border focus:border-wander-primary text-lg">
+            <option value="">All destinations</option>
+          </select>
+          <select id="dealsMonth" class="h-14 px-6 rounded-xl border focus:border-wander-primary text-lg">
+            <option value="">Any month</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dynamicCarousels" class="space-y-32"></div>
+    </section>
+
+    <!-- FESTIVALS -->
+    <section id="festivals" class="hidden py-20 text-center">
+      <h2 class="text-6xl font-black text-gradient mb-12">Festival Deals Coming Soon...</h2>
+      <p class="text-2xl text-gray-600">Page en construction – les meilleurs festivals arrivent bientôt !</p>
+      <div class="home-grid mt-12" id="festivalDeals"></div>
+    </section>
+
+  </main>
+
+  <footer class="bg-gradient-to-br from-wander-primary to-wander-primaryDark text-white py-16 text-center">
+    <h3 class="text-4xl font-black mb-4">WingsToFly</h3>
+    <p class="text-xl">Real deals. Real savings.</p>
+  </footer>
+
+  <script>
+    let allDeals = [];
+    let currentCity = "";
+    let currentMonthFilter = "";
+    let currentDestinationFilter = "";
+    let availableCities = [];
+    let availableDestinations = {};
+    let cityCountryMap = {};
+
+    // Mapping manuel des villes de départ vers leurs codes pays
+    const cityToCountryCode = {
+      'London': 'gb', 'Paris': 'fr', 'Berlin': 'de', 'Madrid': 'es', 'Rome': 'it',
+      'Amsterdam': 'nl', 'Brussels': 'be', 'Vienna': 'at', 'Prague': 'cz', 'Warsaw': 'pl',
+      'Budapest': 'hu', 'Lisbon': 'pt', 'Dublin': 'ie', 'Copenhagen': 'dk', 'Stockholm': 'se',
+      'Oslo': 'no', 'Helsinki': 'fi', 'Athens': 'gr', 'Bucharest': 'ro', 'Sofia': 'bg',
+      'Zagreb': 'hr', 'Belgrade': 'rs', 'Zurich': 'ch', 'Geneva': 'ch', 'Barcelona': 'es',
+      'Munich': 'de', 'Frankfurt': 'de', 'Frankfurt am Main': 'de', 'Hamburg': 'de',
+      'Milan': 'it', 'Venice': 'it', 'Naples': 'it', 'Manchester': 'gb', 'Edinburgh': 'gb',
+      'Glasgow': 'gb', 'Birmingham': 'gb', 'Liverpool': 'gb', 'Newcastle upon Tyne': 'gb',
+      'Inverness': 'gb', 'Belfast': 'ie', 'Lyon': 'fr', 'Marseille': 'fr', 'Nice': 'fr',
+      'Toulouse': 'fr', 'Bordeaux': 'fr', 'Nantes': 'fr', 'Krakow': 'pl', 'Gdansk': 'pl',
+      'Katowice': 'pl', 'Lublin': 'pl', 'Rzeszow': 'pl', 'Bydgoszcz': 'pl', 'Sarajevo': 'ba',
+      'Tirana': 'al', 'Ankara': 'tr', 'Istanbul': 'tr', 'Izmir': 'tr', 'Bergen': 'no',
+      'Košice': 'sk', 'Gothenburg': 'se', 'Alicante': 'es', 'Palma de Mallorca': 'es',
+      'Valencia': 'es', 'Bilbao': 'es', 'Kaunas': 'lt', 'Vilnius': 'lt', 'Riga': 'lv',
+      'Bacău': 'ro', 'Suceava': 'ro', 'Skopje': 'mk', 'Thessaloniki': 'gr', 'Corfu': 'gr',
+      'Dubrovnik': 'hr', 'Brindisi': 'it', 'Palermo': 'it', 'Porto': 'pt'
+    };
+
+
+    const slogans = [
+      "Real Flight Deals",
+      "Unbeatable Prices",
+      "Fly for Less",
+      "Your Next Adventure",
+      "Escape the Ordinary"
+    ];
+    let sloganIndex = 0;
+
+    let persistentFilters = {
+      city: "",
+      destination: "",
+      month: ""
+    };
+
+    let isSearchFromHome = false;
+    let homeDisplayedCount = 8;
+    let moreClicks = 0;
+
+    const today = new Date();
+    const currentMonthIndex = today.getMonth();
+    const currentYear = today.getFullYear();
+
+    function getNextThreeMonths() {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const result = [];
+      for (let i = 0; i < 3; i++) {
+        let month = (currentMonthIndex + i) % 12;
+        let year = currentYear + Math.floor((currentMonthIndex + i) / 12);
+        result.push(`${monthNames[month]} ${year}`);
+      }
+      return result;
+    }
+
+    function loadCSV() {
+      fetch('all_merged_aviasales_20251201.csv')
+        .then(r => r.text())
+        .then(text => {
+          const rows = text.trim().split('\n').slice(1);
+          allDeals = rows.map(row => {
+            const cols = row.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+            cols.forEach((c, i) => cols[i] = c.replace(/^"|"$/g, '').trim());
+            if (cols.length < 14) return null;
+            return {
+              from: cols[0],
+              to: cols[2],
+              price: parseInt(cols[6]) || 999,
+              date: cols[7] || "Flexible",
+              url: cols[12] || "#",
+              countryCode: cols[13].toLowerCase()
+            };
+          }).filter(Boolean);
+
+          allDeals.forEach(d => {
+            if (!availableCities.includes(d.from)) {
+              availableCities.push(d.from);
+              availableDestinations[d.from] = new Set();
+              cityCountryMap[d.from] = d.countryCode;
+            }
+            availableDestinations[d.from].add(d.to);
+          });
+          availableCities.sort();
+          initApp();
+        })
+        .catch(() => fallbackData());
+    }
+
+    function fallbackData() { allDeals = []; initApp(); }
+
+    function initApp() {
+      populateDropdowns();
+      renderHomeDeals();
+      renderDealsPage();
+      lucide.createIcons();
+      setupEvents();
+      startSloganRotation();
+    }
+
+    function getFlagEmoji(countryCode) {
+      if (!countryCode) return '';
+      const codePoints = countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt(0));
+      return String.fromCodePoint(...codePoints);
+    }
+
+    function populateDropdowns() {
+      const generateOptions = (defaultText) => {
+        return `<option value="">${defaultText}</option>` +
+          availableCities.map(c => {
+            const countryCode = cityToCountryCode[c] || cityCountryMap[c];
+            const flag = countryCode ? getFlagEmoji(countryCode) : '';
+            return `<option value="${c}">${c} ${flag}</option>`;
+          }).join('');
+      };
+
+      const cityOptions = generateOptions("All departure cities");
+      const searchOptions = generateOptions("Select departure city");
+
+      document.getElementById('searchFrom').innerHTML = searchOptions;
+      document.getElementById('popupFromCity').innerHTML = searchOptions;
+      document.getElementById('dealsFrom').innerHTML = cityOptions;
+
+      const months = getNextThreeMonths();
+      document.getElementById('searchMonth').innerHTML = '<option value="">Any month</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('dealsMonth').innerHTML = '<option value="">Any month</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function updateToDropdown(selectId, fromValue) {
+      const select = document.getElementById(selectId);
+      select.innerHTML = '<option value="">All destinations</option>';
+      if (fromValue && availableDestinations[fromValue]) {
+        [...availableDestinations[fromValue]].sort().forEach(dest => {
+          // Add flag for destination cities too
+          const destDeal = allDeals.find(d => d.to === dest);
+          const flag = destDeal && destDeal.countryCode ? getFlagEmoji(destDeal.countryCode) : '';
+          select.innerHTML += `<option value="${dest}">${dest} ${flag}</option>`;
+        });
+      }
+    }
+
+    function startSloganRotation() {
+      const el = document.getElementById('sloganText');
+      if (!el) return;
+      setInterval(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+        setTimeout(() => {
+          sloganIndex = (sloganIndex + 1) % slogans.length;
+          el.textContent = slogans[sloganIndex];
+          el.classList.remove('opacity-0');
+          el.classList.add('opacity-100');
+        }, 500);
+      }, 3000);
+    }
+
+    function setupEvents() {
+      document.getElementById('searchFrom').addEventListener('change', () => updateToDropdown('searchTo', document.getElementById('searchFrom').value));
+      document.getElementById('dealsFrom').addEventListener('change', () => {
+        updateToDropdown('dealsTo', document.getElementById('dealsFrom').value);
+        applyDealsFilters();
+      });
+
+      document.getElementById('popupFromCity').addEventListener('change', e => {
+        document.getElementById('goToDealsBtn').disabled = !e.target.value;
+      });
+
+      document.getElementById('goToDealsBtn').onclick = () => {
+        currentCity = document.getElementById('popupFromCity').value;
+        document.getElementById('cityPopup').classList.add('hidden');
+        showPage('deals');
+      };
+
+      document.getElementById('searchBtn').onclick = () => {
+        const fromCity = document.getElementById('searchFrom').value;
+        if (!fromCity || fromCity === "") {
+          const btn = document.getElementById('searchBtn');
+          const error = document.getElementById('searchError');
+          btn.classList.add('shake');
+          error.classList.add('show');
+          setTimeout(() => {
+            btn.classList.remove('shake');
+            error.classList.remove('show');
+          }, 3000);
+          return;
+        }
+
+        currentCity = fromCity;
+        currentDestinationFilter = document.getElementById('searchTo').value;
+        currentMonthFilter = document.getElementById('searchMonth').value;
+        isSearchFromHome = true;
+        saveFiltersToPersistent();
+        showPage('deals');
+      };
+
+      document.getElementById('dealsFrom').addEventListener('change', applyDealsFilters);
+      document.getElementById('dealsTo').addEventListener('change', applyDealsFilters);
+      document.getElementById('dealsMonth').addEventListener('change', applyDealsFilters);
+
+      document.getElementById('loadMoreBtn').onclick = () => {
+        moreClicks++;
+        homeDisplayedCount += 8;
+        renderHomeDeals();
+
+        if (moreClicks >= 3) {
+          document.getElementById('loadMoreBtn').textContent = "Explore All Deals";
+          document.getElementById('loadMoreBtn').onclick = () => showPage('deals');
+        }
+      };
+    }
+
+    function saveFiltersToPersistent() {
+      persistentFilters.city = currentCity;
+      persistentFilters.destination = currentDestinationFilter;
+      persistentFilters.month = currentMonthFilter;
+    }
+
+    function restoreFiltersFromPersistent() {
+      currentCity = persistentFilters.city;
+      currentDestinationFilter = persistentFilters.destination;
+      currentMonthFilter = persistentFilters.month;
+
+      if (document.getElementById('dealsFrom')) document.getElementById('dealsFrom').value = currentCity || "";
+      if (document.getElementById('dealsTo')) document.getElementById('dealsTo').value = currentDestinationFilter || "";
+      if (document.getElementById('dealsMonth')) document.getElementById('dealsMonth').value = currentMonthFilter || "";
+
+      if (currentCity) updateToDropdown('dealsTo', currentCity);
+      renderDealsPage();
+    }
+
+    function resetDealsFilters() {
+      persistentFilters = { city: "", destination: "", month: "" };
+      currentCity = "";
+      currentDestinationFilter = "";
+      currentMonthFilter = "";
+      isSearchFromHome = false;
+    }
+
+    function goHomeAndReset() {
+      resetDealsFilters();
+      moreClicks = 0;
+      homeDisplayedCount = 8;
+      document.getElementById('loadMoreBtn').textContent = "More";
+      document.getElementById('loadMoreBtn').onclick = () => {
+        moreClicks++;
+        homeDisplayedCount += 8;
+        renderHomeDeals();
+        if (moreClicks >= 3) {
+          document.getElementById('loadMoreBtn').textContent = "Explore All Deals";
+          document.getElementById('loadMoreBtn').onclick = () => showPage('deals');
+        }
+      };
+      showPage('home');
+    }
+
+    function goToDealsAndReset() {
+      resetDealsFilters();
+      showPage('deals');
+    }
+
+    function applyDealsFilters() {
+      currentCity = document.getElementById('dealsFrom').value;
+      currentDestinationFilter = document.getElementById('dealsTo').value;
+      currentMonthFilter = document.getElementById('dealsMonth').value;
+      saveFiltersToPersistent();
+      renderDealsPage();
+    }
+
+    const compactCardTemplate = (d) => `
+      <a href="${d.url}" target="_blank" class="compact-card">
+        <div class="deal-image relative overflow-hidden rounded-t-3xl">
+          <img src="assets/flags/${d.countryCode}.png" alt="${d.to}" class="w-full h-full object-cover" style="margin-top: -1em; transform: scale(1.1);" onerror="this.src='https://picsum.photos/800/600?random=${d.to}'">
+        </div>
+        <div class="p-4 text-center">
+          <p class="text-2xl font-black text-gray-800 mb-2">${d.to}</p>
+          <p class="text-4xl font-black text-wander-primary">€${d.price}</p>
+          <p class="text-base text-gray-600 mt-1">${d.date}</p>
+          <div class="mt-4 bg-wander-primary hover:bg-wander-primaryDark text-white py-2 rounded-xl font-bold text-sm">Book Now →</div>
+        </div>
+      </a>
+    `;
+
+    function renderHomeDeals() {
+      const deals = allDeals.filter(d => d.price < 80).sort((a, b) => a.price - b.price).slice(0, homeDisplayedCount);
+      document.getElementById('homeDeals').innerHTML = deals.map(compactCardTemplate).join('');
+    }
+
+    function renderDealsPage() {
+      let filtered = allDeals;
+      if (currentCity) filtered = filtered.filter(d => d.from === currentCity);
+      if (currentDestinationFilter) filtered = filtered.filter(d => d.to === currentDestinationFilter);
+
+      const monthsToShow = currentMonthFilter ? [currentMonthFilter] : getNextThreeMonths();
+
+      let html = '';
+
+      monthsToShow.forEach(month => {
+        const shortMonth = month.split(' ')[0].slice(0, 3);
+        let monthDeals = filtered.filter(d =>
+          d.date.includes(shortMonth) || d.date.includes(month.split(' ')[0])
+        );
+
+        monthDeals.sort((a, b) => a.price - b.price || a.to.localeCompare(b.to));
+
+        html += `
+          <div class="carousel-container relative group">
+            <div class="flex justify-between items-center mb-8">
+              <h3 class="text-4xl font-bold">${month} Deals <span class="text-xl text-gray-500">(${monthDeals.length} deals)</span></h3>
+              <div class="flex gap-4">
+                <select class="sort-price h-12 px-4 rounded-xl border border-gray-300 text-sm">
+                  <option value="price-asc" selected>Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                </select>
+                <select class="sort-city h-12 px-4 rounded-xl border border-gray-300 text-sm">
+                  <option value="city-asc" selected>City: A → Z</option>
+                  <option value="city-desc">City: Z → A</option>
+                </select>
+              </div>
+            </div>
+            <div class="carousel month-carousel">
+              ${monthDeals.length ? monthDeals.map(compactCardTemplate).join('') : '<p class="text-center text-gray-500 text-xl w-full">No deals available.</p>'}
+            </div>
+            <div class="carousel-controls absolute inset-y-0 left-0 right-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+              <button class="carousel-prev absolute left-4 top-1/2 -translate-y-1/2 bg-white shadow-2xl p-3 rounded-full pointer-events-auto hover:scale-110"><i data-lucide="chevron-left" class="w-6 h-6"></i></button>
+              <button class="carousel-next absolute right-4 top-1/2 -translate-y-1/2 bg-white shadow-2xl p-3 rounded-full pointer-events-auto hover:scale-110"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('dynamicCarousels').innerHTML = html;
+
+      document.querySelectorAll('.sort-price, .sort-city').forEach(select => {
+        select.addEventListener('change', function () {
+          const carousel = this.closest('.carousel-container').querySelector('.month-carousel');
+          const cards = Array.from(carousel.querySelectorAll('.compact-card'));
+          let sorted = [...cards];
+
+          if (this.classList.contains('sort-price')) {
+            sorted.sort((a, b) => {
+              const pa = parseInt(a.querySelector('.text-4xl').textContent.replace('€', ''));
+              const pb = parseInt(b.querySelector('.text-4xl').textContent.replace('€', ''));
+              return this.value === 'price-asc' ? pa - pb : pb - pa;
+            });
+          } else {
+            sorted.sort((a, b) => {
+              const ca = a.querySelector('.text-2xl').textContent;
+              const cb = b.querySelector('.text-2xl').textContent;
+              return this.value === 'city-asc' ? ca.localeCompare(cb) : cb.localeCompare(ca);
+            });
+          }
+
+          sorted.forEach(card => carousel.appendChild(card));
+        });
+      });
+
+      setupCarouselControls();
+      lucide.createIcons();
+    }
+
+    function setupCarouselControls() {
+      document.querySelectorAll('.carousel-container').forEach(container => {
+        const carousel = container.querySelector('.carousel');
+        const prev = container.querySelector('.carousel-prev');
+        const next = container.querySelector('.carousel-next');
+        if (prev) prev.onclick = () => carousel.scrollBy({ left: -400, behavior: 'smooth' });
+        if (next) next.onclick = () => carousel.scrollBy({ left: 400, behavior: 'smooth' });
+      });
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('section[id]').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo(0, 0);
+
+      if (id === 'deals') {
+        if (isSearchFromHome) {
+          restoreFiltersFromPersistent();
+          isSearchFromHome = false;
+        } else {
+          resetDealsFilters();
+          renderDealsPage();
+        }
+      }
+    }
+
+    document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', e => {
+      e.preventDefault();
+      const href = l.getAttribute('href');
+      if (href === '#home' || href === '#festivals') {
+        goHomeAndReset();
+      } else if (href === '#deals') {
+        goToDealsAndReset();
+      }
+    }));
+
+    document.getElementById('closePopupBtn').onclick = () => document.getElementById('cityPopup').classList.add('hidden');
+    document.getElementById('cityPopup').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden'); };
+
+    loadCSV();
+  </script>
+</body>
+
+</html>

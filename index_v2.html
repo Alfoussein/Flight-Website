@@ -14,6 +14,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+    <script src="flights_data.js"></script>
 
     <script>
         tailwind.config = {
@@ -596,36 +597,48 @@
         }
 
         function loadCSV() {
-            fetch('all_merged_aviasales_20251201.csv')
-                .then(r => r.text())
-                .then(text => {
-                    const rows = text.trim().split('\n').slice(1);
-                    allDeals = rows.map(row => {
-                        const cols = row.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
-                        cols.forEach((c, i) => cols[i] = c.replace(/^"|"$/g, '').trim());
-                        if (cols.length < 14) return null;
-                        return {
-                            from: cols[0],
-                            to: cols[2],
-                            price: parseInt(cols[6]) || 999,
-                            date: cols[7] || "Flexible",
-                            url: cols[12] || "#",
-                            countryCode: cols[13].toLowerCase()
-                        };
-                    }).filter(Boolean);
+            if (typeof flightDataCSV !== 'undefined') {
+                try {
+                    parseCSVData(flightDataCSV);
+                } catch (e) {
+                    console.error("Error parsing CSV data:", e);
+                    fallbackData();
+                }
+            } else {
+                // Fallback to fetch if variable is not defined (e.g. if file missing)
+                fetch('all_merged_aviasales_20251208.csv')
+                    .then(r => r.text())
+                    .then(text => parseCSVData(text))
+                    .catch(() => fallbackData());
+            }
+        }
 
-                    allDeals.forEach(d => {
-                        if (!availableCities.includes(d.from)) {
-                            availableCities.push(d.from);
-                            availableDestinations[d.from] = new Set();
-                            cityCountryMap[d.from] = d.countryCode;
-                        }
-                        availableDestinations[d.from].add(d.to);
-                    });
-                    availableCities.sort();
-                    initApp();
-                })
-                .catch(() => fallbackData());
+        function parseCSVData(text) {
+            const rows = text.trim().split('\n').slice(1);
+            allDeals = rows.map(row => {
+                const cols = row.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+                cols.forEach((c, i) => cols[i] = c.replace(/^"|"$/g, '').trim());
+                if (cols.length < 14) return null;
+                return {
+                    from: cols[0],
+                    to: cols[2],
+                    price: parseInt(cols[6]) || 999,
+                    date: cols[7] || "Flexible",
+                    url: cols[12] || "#",
+                    countryCode: cols[13].toLowerCase()
+                };
+            }).filter(Boolean);
+
+            allDeals.forEach(d => {
+                if (!availableCities.includes(d.from)) {
+                    availableCities.push(d.from);
+                    availableDestinations[d.from] = new Set();
+                    cityCountryMap[d.from] = d.countryCode;
+                }
+                availableDestinations[d.from].add(d.to);
+            });
+            availableCities.sort();
+            initApp();
         }
 
         function fallbackData() { allDeals = []; initApp(); }
